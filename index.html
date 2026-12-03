@@ -315,7 +315,7 @@ function resetDailyStatsIfNeeded(targetState) {
 // アプリ状態（荷主・本部・ドライバー連動）
     const state = {
       activeTab: 'shipper',
-      selectedDriverId: 'd1',
+      selectedDriverId: '1',
       dispatching: false,
       activeOrder: null,
       orgFilter: 'ALL',
@@ -513,7 +513,7 @@ resetDailyStatsIfNeeded(state);
             <div>
               <label class="block text-[11px] font-bold mb-1">概算料金（目安）</label>
               <div class="px-3 py-2 rounded-xl text-xs font-black bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
-                ¥${selected.fare.toLocaleString()}（税込目安）
+                ¥${(selected?.fare ?? 0).toLocaleString()}（税込目安）
               </div>
             </div>
           </div>
