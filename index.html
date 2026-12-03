@@ -330,7 +330,7 @@ function resetDailyStatsIfNeeded(targetState) {
       pendingOffer: null,
       driverJobStage: 'idle' // idle -> accepted -> picked -> delivered
     };
-
+resetDailyStatsIfNeeded(state);
     const STATUS_META = {
       available: { label: '空車・即集荷可', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' },
       soon: { label: 'もうすぐ空車', dot: 'bg-amber-400', badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
