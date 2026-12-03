@@ -262,7 +262,57 @@
       }, 2400);
     }
 
-    // アプリ状態（荷主・本部・ドライバー連動）
+const GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwRsapUq2Khqw2xmppQMJZ3lSXpsaXhWPoTNh0FUrj5phcqQWiUdXQSbDrc5hES5RbZ/exec';
+const LAST_RESET_DATE_KEY = 'cargo_last_reset_date';
+
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+async function sendDailyReportEmail(targetDate, sales, count, plate = '姫路480 れ 30-00') {
+  if (!GAS_WEBHOOK_URL || GAS_WEBHOOK_URL.includes('YOUR_WEBAPP_URL')) return;
+  try {
+    await fetch(GAS_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        appName: 'Car GO‼',
+        date: targetDate,
+        sales: Number(sales ?? 0),
+        count: Number(count ?? 0),
+        plate
+      })
+    });
+  } catch (e) {}
+}
+
+function resetDailyStatsIfNeeded(targetState) {
+  const today = getTodayKey();
+  const lastDate = localStorage.getItem(LAST_RESET_DATE_KEY);
+
+  if (!lastDate) {
+    localStorage.setItem(LAST_RESET_DATE_KEY, today);
+    return;
+  }
+
+  if (lastDate !== today) {
+    const prevSales = Number(targetState.todaySales ?? 0);
+    const prevCount = Number(targetState.completedCount ?? 0);
+    const plate = targetState.drivers?.[0]?.plate ?? '姫路480 れ 30-00';
+
+    targetState.todaySales = 0;
+    targetState.completedCount = 0;
+    localStorage.setItem(LAST_RESET_DATE_KEY, today);
+
+    sendDailyReportEmail(lastDate, prevSales, prevCount, plate);
+  }
+}
+// アプリ状態（荷主・本部・ドライバー連動）
     const state = {
       activeTab: 'shipper',
       selectedDriverId: 'd1',
