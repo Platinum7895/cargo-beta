@@ -284,7 +284,23 @@
       busy: { label: '配送中', dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700' },  
       offline: { label: 'オフライン', dot: 'bg-rose-500', badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' }  
     };  
-  
+  function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function resetDailyStatsIfNeeded(state) {
+  const today = getTodayKey();
+  const lastDate = localStorage.getItem('cargo_last_reset_date');
+  if (lastDate !== today) {
+    state.todaySales = 0;
+    state.completedCount = 0;
+    localStorage.setItem('cargo_last_reset_date', today);
+  }
+}
     function setTab(tab) {  
       state.activeTab = tab;  
       document.querySelectorAll('.nav-btn').forEach(btn => {  
@@ -301,6 +317,7 @@
         driver: '稼働切替・オファー受注・集配ステータス報告'  
       };  
       document.getElementById('header-subtext').textContent = subMap[tab];  
+      resetDailyStatsIfNeeded(state);
       render();  
     }  
   
