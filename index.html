@@ -465,17 +465,13 @@ resetDailyStatsIfNeeded(state);
           </button>
         </div>
 
-        <!-- リアルタイム現在地マップ -->
-        <div class="relative h-56 rounded-2xl border border-slate-200 dark:border-slate-800 map-grid-light overflow-hidden">
-          <div class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-[10px] font-bold">
-            📍 集荷基準地点周辺（タップで車両確認）
-          </div>
-          <!-- 自社ピン（集荷先目安） -->
-          <div style="left:50%; top:46%;" class="-translate-x-1/2 -translate-y-1/2 absolute z-10 flex flex-col items-center pointer-events-none">
-            <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold shadow">集荷地</span>
-            <span class="mt-0.5 w-3.5 h-3.5 rounded-full bg-sky-500 ring-4 ring-sky-500/25"></span>
-          </div>
-          ${pinsHtml}
+       <!-- リアルタイム現在地マップ（Google Maps） -->
+<div class="relative h-56 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-900">
+  <div id="google-cargo-map" class="w-full h-full"></div>
+  <div class="pointer-events-none absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-[10px] font-bold">
+    📍 集荷基準地点周辺
+  </div>
+</div>
         </div>
 
         <!-- 選択中ドライバーカード -->
@@ -716,6 +712,7 @@ resetDailyStatsIfNeeded(state);
 
       const dot = document.getElementById('driver-offer-dot');
       if (state.pendingOffer) dot.classList.remove('hidden');
+      if (typeof window.initGoogleCargoMap === 'function') window.initGoogleCargoMap();
       else dot.classList.add('hidden');
     }
 
@@ -731,7 +728,13 @@ resetDailyStatsIfNeeded(state);
           d.etaMin = Math.max(3, d.etaMin + (Math.random() > 0.5 ? 1 : -1));
           d.x = Math.min(84, Math.max(16, d.x + (Math.random() * 6 - 3)));
           d.y = Math.min(78, Math.max(20, d.y + (Math.random() * 6 - 3)));
-        }
+          }
+         if (typeof startRealtimeLocation === 'function') {
+    startRealtimeLocation();
+  }
+  if (typeof window.updateGoogleMapRoute === 'function') {
+    window.updateGoogleMapRoute();
+  }
       });
       showToast('周辺車両の現在地を更新しました');
       render();
