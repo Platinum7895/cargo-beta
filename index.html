@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CAR GO‼ ベータ版 — 軽貨物リアルタイム配車＆フリート管理</title>
+  <title>Car GO‼ ベータ版 — 軽貨物リアルタイム配車＆フリート管理</title>
 
   <!-- iOS / PWA メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="CAR GO‼" />
+  <meta name="apple-mobile-web-app-title" content="Car GO‼" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
 
   <!-- SVGアイコンをData URI化してApple Touch Icon / Faviconに設定 -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='24' y='52' width='84' height='54' rx='10' fill='%23ffffff'/%3E%3Cpath d='M108 66h24l18 20v20h-42V66z' fill='%23e2e8f0'/%3E%3Crect x='115' y='73' width='16' height='14' rx='3' fill='%230f172a'/%3E%3Ccircle cx='52' cy='112' r='14' fill='%23f97316'/%3E%3Ccircle cx='128' cy='112' r='14' fill='%23f97316'/%3E%3Ctext x='90' y='152' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='24' fill='%23ffffff'%3ECAR GO%E2%80%BC%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='24' y='52' width='84' height='54' rx='10' fill='%23ffffff'/%3E%3Cpath d='M108 66h24l18 20v20h-42V66z' fill='%23e2e8f0'/%3E%3Crect x='115' y='73' width='16' height='14' rx='3' fill='%230f172a'/%3E%3Ccircle cx='52' cy='112' r='14' fill='%23f97316'/%3E%3Ccircle cx='128' cy='112' r='14' fill='%23f97316'/%3E%3Ctext x='90' y='152' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='24' fill='%23ffffff'%3ECar GO%E2%80%BC%3C/text%3E%3C/svg%3E" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M10 22h28v18H10zm28 5h8l7 7v6h-15V27z' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='43' r='5' fill='%23f97316'/%3E%3Ccircle cx='45' cy='43' r='5' fill='%23f97316'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBPONRNlns9BMI8G8eahMTWKWvCXPQPeK8&language=ja&region=JP&callback=initGoogleCargoMap"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -97,7 +98,7 @@
           </div>
           <div class="leading-tight truncate">
             <div class="flex items-center gap-1.5">
-              <span class="font-black tracking-tight text-base text-slate-900 dark:text-white">CAR GO‼</span>
+              <span class="font-black tracking-tight text-base text-slate-900 dark:text-white">Car GO‼</span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">BETA</span>
             </div>
             <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="header-subtext">軽貨物リアルタイム配車＆フリート管理</p>
@@ -162,7 +163,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-brand-500 text-white font-black flex items-center justify-center text-sm">‼</span>
-            <h2 class="font-black text-sm text-slate-900 dark:text-white">iPhoneに「CAR GO‼」ベータ版を追加</h2>
+            <h2 class="font-black text-sm text-slate-900 dark:text-white">iPhoneに「Car GO‼」ベータ版を追加</h2>
           </div>
           <button id="btn-close-install" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm">✕</button>
         </div>
@@ -190,7 +191,7 @@
             <span class="w-5 h-5 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
             <div>
               <p class="font-bold text-slate-900 dark:text-white">右上の「追加」をタップして完了</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">ホーム画面の「CAR GO‼」アイコンからいつでも起動できます。</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">ホーム画面の「Car GO‼」アイコンからいつでも起動できます。</p>
             </div>
           </li>
         </ol>
@@ -459,7 +460,7 @@ resetDailyStatsIfNeeded(state);
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <span class="font-bold">今すぐ集荷可能：<strong class="text-emerald-600 dark:text-emerald-400">${availCount}台</strong></span>
           </div>
-          <button type="button" onclick="refreshLocations()" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 active:opacity-70">
+          <button type="button" onclick="refreshLocations(); startRealtimeLocation();" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 active:opacity-70">
             🔄 位置更新
           </button>
         </div>
