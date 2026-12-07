@@ -513,11 +513,23 @@ resetDailyStatsIfNeeded(state);
           <h3 class="font-black text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">今すぐ集荷を依頼</h3>
           <div>
             <label class="block text-[11px] font-bold mb-1">集荷場所</label>
-            <input id="inp-pickup" type="text" required value="兵庫県赤穂郡上郡町山野里（集荷拠点）" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+            <input
+  id="inp-pickup"
+  type="text"
+  value=""
+  placeholder="例：兵庫県赤穂郡上郡町山野里（集荷拠点）"
+  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+/>
           </div>
           <div>
             <label class="block text-[11px] font-bold mb-1">お届け先</label>
-            <input id="inp-dropoff" type="text" required placeholder="例：姫路市駅前町 / 神戸市中央区" value="姫路市南駅前町 納品口" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+            <input
+  id="inp-dropoff"
+  type="text"
+  value=""
+  placeholder="例：姫路市南駅前町 納品口"
+  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+/>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
