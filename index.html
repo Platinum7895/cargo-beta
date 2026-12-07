@@ -852,6 +852,7 @@ resetDailyStatsIfNeeded(state);
       if (stage === 'delivered') {
         state.todaySales += state.drivers[0].fare;
         state.completedCount += 1;
+        saveDailyStats(state);
         state.drivers[0].status = 'available';
         state.driverJobStage = 'idle';
         showToast('配達完了！本部売上と完了件数に反映されました');
@@ -864,6 +865,34 @@ resetDailyStatsIfNeeded(state);
 
     // 初回描画
     setTab('shipper');
+    if (typeof window.initGoogleCargoMap === 'function') window.initGoogleCargoMap();
+  window.initGoogleCargoMap = function initGoogleCargoMap() {
+  if (typeof google === 'undefined' || !google.maps) return;
+  const container = document.getElementById('google-cargo-map');
+  if (!container) return;
+
+  const driver = typeof state !== 'undefined' && state.drivers && state.drivers[0];
+  const center = (driver && typeof driver.lat === 'number' && typeof driver.lng === 'number')
+    ? { lat: driver.lat, lng: driver.lng }
+    : { lat: 34.875, lng: 134.365 };
+
+  if (!window.gMap) {
+    window.gMap = new google.maps.Map(container, {
+      center,
+      zoom: 12,
+      disableDefaultUI: true,
+      zoomControl: true
+    });
+  } else if (window.gMap.getDiv() !== container) {
+    container.innerHTML = '';
+    container.appendChild(window.gMap.getDiv());
+    google.maps.event.trigger(window.gMap, 'resize');
+  }
+
+  if (typeof window.updateGoogleMapRoute === 'function') {
+    window.updateGoogleMapRoute();
+  }
+};
   </script>
 </body>
 </html>
