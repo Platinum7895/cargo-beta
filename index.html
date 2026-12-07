@@ -877,6 +877,42 @@ resetDailyStatsIfNeeded(state);
       }
       render();
     };
+function updateDriverMarker(lat, lng) {
+  if (typeof google === 'undefined' || !google.maps || !window.gMap) return;
+  const pos = { lat: Number(lat), lng: Number(lng) };
+  if (Number.isNaN(pos.lat) || Number.isNaN(pos.lng)) return;
+
+  if (!window.driverMarker) {
+    window.driverMarker = new google.maps.Marker({
+      position: pos,
+      map: window.gMap,
+      title: '現在地（白金急行）',
+      animation: google.maps.Animation.DROP
+    });
+  } else {
+    if (window.driverMarker.getMap() !== window.gMap) {
+      window.driverMarker.setMap(window.gMap);
+    }
+    window.driverMarker.setPosition(pos);
+  }
+}
+window.updateDriverMarker = updateDriverMarker;
+
+function applyRealtimePosition(pos) {
+  const { latitude, longitude } = pos.coords;
+  if (typeof state !== 'undefined' && state.drivers && state.drivers[0]) {
+    state.drivers[0].lat = latitude;
+    state.drivers[0].lng = longitude;
+  }
+  if (window.gMap) {
+    window.gMap.panTo({ lat: latitude, lng: longitude });
+    updateDriverMarker(latitude, longitude);
+  }
+  if (typeof window.updateGoogleMapRoute === 'function') {
+    window.updateGoogleMapRoute();
+  }
+}
+
 function startRealtimeLocation() {
   if (!navigator.geolocation) {
     if (typeof showToast === 'function') {
@@ -885,26 +921,23 @@ function startRealtimeLocation() {
     return;
   }
 
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude, longitude } = pos.coords;
-      if (typeof state !== 'undefined' && state.drivers && state.drivers[0]) {
-        state.drivers[0].lat = latitude;
-        state.drivers[0].lng = longitude;
-      }
-      if (window.gMap) {
-        window.gMap.panTo({ lat: latitude, lng: longitude });
-      }
-      if (typeof window.updateGoogleMapRoute === 'function') {
-        window.updateGoogleMapRoute();
-      }
-    },
+  if (window.geoWatchId !== undefined && window.geoWatchId !== null) {
+    navigator.geolocation.getCurrentPosition(
+      applyRealtimePosition,
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+    );
+    return;
+  }
+
+  window.geoWatchId = navigator.geolocation.watchPosition(
+    applyRealtimePosition,
     () => {
       if (typeof showToast === 'function') {
         showToast('位置情報の取得を許可するか電波をご確認ください');
       }
     },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
   );
 }
 window.startRealtimeLocation = startRealtimeLocation;
@@ -922,12 +955,14 @@ window.startRealtimeLocation = startRealtimeLocation;
     : { lat: 34.875, lng: 134.365 };
 
   if (!window.gMap) {
-    window.gMap = new google.maps.Map(container, {
-      center,
-      zoom: 12,
-      disableDefaultUI: true,
-      zoomControl: true
-    });
+      window.gMap = new google.maps.Map(container, {
+        center,
+        zoom: 12,
+        disableDefaultUI: true,
+        zoomControl: true
+      });
+      updateDriverMarker(center.lat, center.lng);
+    
   } else if (window.gMap.getDiv() !== container) {
     container.innerHTML = '';
     container.appendChild(window.gMap.getDiv());
