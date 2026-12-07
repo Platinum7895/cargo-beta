@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Car GO‼ ベータ版 — 軽貨物リアルタイム配車＆フリート管理</title>
+  <title>CAR GO‼ ベータ版 — 軽貨物リアルタイム配車＆フリート管理</title>
 
   <!-- iOS / PWA メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Car GO‼" />
+  <meta name="apple-mobile-web-app-title" content="CAR GO‼" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
 
@@ -97,7 +97,7 @@
           </div>
           <div class="leading-tight truncate">
             <div class="flex items-center gap-1.5">
-              <span class="font-black tracking-tight text-base text-slate-900 dark:text-white">Car GO‼</span>
+              <span class="font-black tracking-tight text-base text-slate-900 dark:text-white">CAR GO‼</span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">BETA</span>
             </div>
             <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="header-subtext">軽貨物リアルタイム配車＆フリート管理</p>
@@ -162,7 +162,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-brand-500 text-white font-black flex items-center justify-center text-sm">‼</span>
-            <h2 class="font-black text-sm text-slate-900 dark:text-white">iPhoneに「Car GO‼」ベータ版を追加</h2>
+            <h2 class="font-black text-sm text-slate-900 dark:text-white">iPhoneに「CAR GO‼」ベータ版を追加</h2>
           </div>
           <button id="btn-close-install" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm">✕</button>
         </div>
@@ -190,7 +190,7 @@
             <span class="w-5 h-5 rounded-full bg-brand-500 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
             <div>
               <p class="font-bold text-slate-900 dark:text-white">右上の「追加」をタップして完了</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">ホーム画面の「Car GO‼」アイコンからいつでも起動できます。</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">ホーム画面の「CAR GO‼」アイコンからいつでも起動できます。</p>
             </div>
           </li>
         </ol>
@@ -313,32 +313,42 @@ function resetDailyStatsIfNeeded(targetState) {
   }
 }
 // アプリ状態（荷主・本部・ドライバー連動）
-    const state = {
-      activeTab: 'shipper',
-      selectedDriverId: '1',
-      dispatching: false,
-      activeOrder: null,
-      orgFilter: 'ALL',
-      todaySales: 48600,
-      completedCount: 6,
-     drivers: [
-  {
-    id: 1,
-    name: '藤井 智仁',
-    org: '自社',
-    company: '白金急行',
-    type: '軽バン',
-    plate: '姫路480 れ 30-00',
-    eta: '7',
-    distance: 2.4,
-    fare: 4800,
-    status: 'available'
+const DAILY_STATS_KEY = 'cargo_daily_stats';
+
+function loadDailyStats() {
+  try {
+    const raw = localStorage.getItem(DAILY_STATS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
   }
-],
-      pendingOffer: null,
-      driverJobStage: 'idle' // idle -> accepted -> picked -> delivered
-    };
-resetDailyStatsIfNeeded(state);
+}
+
+function saveDailyStats(targetState) {
+  localStorage.setItem(DAILY_STATS_KEY, JSON.stringify({
+    todaySales: Number(targetState.todaySales ?? 0),
+    completedCount: Number(targetState.completedCount ?? 0)
+  }));
+}
+
+const savedStats = loadDailyStats();
+
+const state = {
+  activeTab: 'shipper',
+  selectedDriverId: 'd1',
+  dispatching: false,
+  activeOrder: null,
+  orgFilter: 'ALL',
+  todaySales: savedStats ? Number(savedStats.todaySales ?? 0) : 0,
+  completedCount: savedStats ? Number(savedStats.completedCount ?? 0) : 0,
+  drivers: [
+    { id: 'd1', name: '白金急行', org: '自社', carType: '軽バン', plate: '姫路480 れ 30-00', etaMin: 7, distKm: 2.1, status: 'available', x: 26, y: 35 }
+  ],
+  pendingOffer: null,
+  driverJobStage: 'idle' // idle -> accepted -> picked -> delivered
+};
+
+resetDailyStatsIfNeeded(state);    
     const STATUS_META = {
       available: { label: '空車・即集荷可', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' },
       soon: { label: 'もうすぐ空車', dot: 'bg-amber-400', badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
@@ -524,7 +534,7 @@ resetDailyStatsIfNeeded(state);
             <div>
               <label class="block text-[11px] font-bold mb-1">概算料金（目安）</label>
               <div class="px-3 py-2 rounded-xl text-xs font-black bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
-                ¥${(selected?.fare ?? 0).toLocaleString()}（税込目安）
+                ¥${selected.fare.toLocaleString()}（税込目安）
               </div>
             </div>
           </div>
