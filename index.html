@@ -865,7 +865,37 @@ resetDailyStatsIfNeeded(state);
       }
       render();
     };
+function startRealtimeLocation() {
+  if (!navigator.geolocation) {
+    if (typeof showToast === 'function') {
+      showToast('この端末では位置情報が利用できません');
+    }
+    return;
+  }
 
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      if (typeof state !== 'undefined' && state.drivers && state.drivers[0]) {
+        state.drivers[0].lat = latitude;
+        state.drivers[0].lng = longitude;
+      }
+      if (window.gMap) {
+        window.gMap.panTo({ lat: latitude, lng: longitude });
+      }
+      if (typeof window.updateGoogleMapRoute === 'function') {
+        window.updateGoogleMapRoute();
+      }
+    },
+    () => {
+      if (typeof showToast === 'function') {
+        showToast('位置情報の取得を許可するか電波をご確認ください');
+      }
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+  );
+}
+window.startRealtimeLocation = startRealtimeLocation;
     // 初回描画
     setTab('shipper');
     if (typeof window.initGoogleCargoMap === 'function') window.initGoogleCargoMap();
