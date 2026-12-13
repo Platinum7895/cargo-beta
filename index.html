@@ -437,7 +437,7 @@ resetDailyStatsIfNeeded(state);
               <div class="flex justify-between"><span class="text-slate-500">担当ドライバー</span><span class="font-bold">${ord.driverName}（${ord.org}）</span></div>
               <div class="flex justify-between"><span class="text-slate-500">車両・ナンバー</span><span class="font-bold">${ord.carType} / ${ord.plate}</span></div>
               <div class="flex justify-between"><span class="text-slate-500">集荷 → 配送</span><span class="font-bold">${ord.pickup} → ${ord.dropoff}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">概算運賃</span><span class="font-black text-sm text-slate-900 dark:text-white">¥${ord.fare.toLocaleString()}</span></div>
+             <div class="flex justify-between"><span class="text-slate-500">概算運賃</span><span class="font-black text-sm text-slate-900 dark:text-white">¥${(ord.fare ?? 0).toLocaleString()}</span></div>
             </div>
             <button type="button" onclick="completeDemoOrder()" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">
               配送完了テスト（新規依頼へ戻る）
