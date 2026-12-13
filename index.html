@@ -773,12 +773,38 @@ window.updateShipperPreview = () => {
   }
 
   // 仮の距離・予想時間・概算料金を計算（あとで実際の計算式に差し替え可能）
-// 近距離・仮計算（後でGoogleマップのルート距離・時間と連動させる場合はここを更新）
-  const distanceKm = 1.5;
+// 50km未満は一律 ¥10,000 / 50km超は距離帯ごとの段階加算
+  const distanceKm = 1.5; // ※Googleマップのルート距離(km)が取れている場合はその値に差し替え
   const etaMin = Math.max(3, Math.round((distanceKm / 30) * 60));
-  const baseFare = carType === 'ホロ車' ? 2200 : carType === '冷蔵軽バン' ? 2000 : 1500;
-  const fare = Math.ceil((baseFare + distanceKm * 220) / 100) * 100;// 近距離・仮計算（後でGoogleマップのルート距離・時間と連動させる場合はここを更新）
-  
+
+  function calcTieredFare(km) {
+    if (km < 50) {
+      return 10000;
+    }
+
+    const tiers = [
+      { maxKm: 40, rate: 200 },
+      { maxKm: 60, rate: 180 },
+      { maxKm: 80, rate: 160 },
+      { maxKm: 100, rate: 140 },
+      { maxKm: 200, rate: 120 },
+      { maxKm: Infinity, rate: 100 },
+    ];
+
+    let total = 0;
+    let prevMax = 0;
+
+    for (const tier of tiers) {
+      if (km <= prevMax) break;
+      const applicableKm = Math.max(0, Math.min(km, tier.maxKm) - prevMax);
+      total += applicableKm * tier.rate;
+      prevMax = tier.maxKm;
+    }
+
+    return Math.round(total);
+  }
+
+  const fare = calcTieredFare(distanceKm);
   const distEl = document.getElementById('preview-distance');
   const etaEl = document.getElementById('preview-eta');
   const fareEl = document.getElementById('preview-fare');
