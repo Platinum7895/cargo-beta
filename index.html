@@ -773,14 +773,12 @@ window.updateShipperPreview = () => {
   }
 
   // 仮の距離・予想時間・概算料金を計算（あとで実際の計算式に差し替え可能）
-  const seed = Math.abs(
-    Array.from(pickup + dropoff + carType).reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
-  );
-  const distanceKm = Number((2.0 + (seed % 180) / 10).toFixed(1));
-  const etaMin = Math.max(8, Math.round((distanceKm / 28) * 60));
+// 近距離・仮計算（後でGoogleマップのルート距離・時間と連動させる場合はここを更新）
+  const distanceKm = 1.5;
+  const etaMin = Math.max(3, Math.round((distanceKm / 30) * 60));
   const baseFare = carType === 'ホロ車' ? 2200 : carType === '冷蔵軽バン' ? 2000 : 1500;
-  const fare = Math.ceil((baseFare + distanceKm * 220) / 100) * 100;
-
+  const fare = Math.ceil((baseFare + distanceKm * 220) / 100) * 100;// 近距離・仮計算（後でGoogleマップのルート距離・時間と連動させる場合はここを更新）
+  
   const distEl = document.getElementById('preview-distance');
   const etaEl = document.getElementById('preview-eta');
   const fareEl = document.getElementById('preview-fare');
