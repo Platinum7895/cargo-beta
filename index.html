@@ -508,45 +508,53 @@ resetDailyStatsIfNeeded(state);
           <h3 class="font-black text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">今すぐ集荷を依頼</h3>
           <div>
             <label class="block text-[11px] font-bold mb-1">集荷場所</label>
-            <input
-  id="inp-pickup"
-  type="text"
-  value=""
-  placeholder="例：兵庫県赤穂郡上郡町山野里（集荷拠点）"
-  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
-/>
+<div>
+  <label class="block text-[11px] font-bold mb-1">集荷場所</label>
+  <input
+    id="inp-pickup"
+    type="text"
+    value=""
+    placeholder="例：兵庫県赤穂郡上郡町山野里（集荷拠点）"
+    oninput="updateShipperPreview()"
+    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+  />
+</div>
+<div>
+  <label class="block text-[11px] font-bold mb-1">お届け先</label>
+  <input
+    id="inp-dropoff"
+    type="text"
+    value=""
+    placeholder="例：姫路市南駅前町 納品口"
+    oninput="updateShipperPreview()"
+    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+  />
+</div>
+<div class="grid grid-cols-2 gap-2">
+  <div>
+    <label class="block text-[11px] font-bold mb-1">希望車両</label>
+    <select id="inp-cartype" oninput="updateShipperPreview()" class="w-full px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+      <option>軽バン</option>
+      <option>ホロ車</option>
+      <option>冷蔵軽バン</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-[11px] font-bold mb-1">概算料金（目安）</label>
+    <div id="shipper-preview" class="px-3 py-2 rounded-xl text-xs font-black bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+      <div>料金：<span id="preview-fare">¥0</span>（税込目安）</div>
+      <div class="text-[11px] font-bold mt-0.5">
+        距離：<span id="preview-distance">-</span> ／ 時間：<span id="preview-eta">-</span>
+      </div>
+    </div>
+  </div>
+</div>
+```
           </div>
-          <div>
-            <label class="block text-[11px] font-bold mb-1">お届け先</label>
-            <input
-  id="inp-dropoff"
-  type="text"
-  value=""
-  placeholder="例：姫路市南駅前町 納品口"
-  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
-/>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold mb-1">希望車両</label>
-              <select id="inp-cartype" class="w-full px-2.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <option>軽バン</option>
-                <option>ホロ車</option>
-                <option>冷蔵軽バン</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold mb-1">概算料金（目安）</label>
-              <div class="px-3 py-2 rounded-xl text-xs font-black bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
-               ¥${Number(selected?.fare ?? 0).toLocaleString()} (税込目安)
-              </div>
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-black text-sm shadow-md transition">
-            ⚡ 今すぐ配車依頼する
-          </button>
-        </form>
-      `;
+<button id="btn-confirm-order" type="submit" disabled class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-black text-xs shadow-md transition">
+  ⚡ 今すぐ配車依頼する
+</button>
+</form>
     }
 
     // 本部管理画面描画
@@ -746,7 +754,43 @@ resetDailyStatsIfNeeded(state);
       showToast('周辺車両の現在地を更新しました');
       render();
     };
+// 1. 集荷・配達が変わったとき：距離・予想時間・料金を見せるだけ（まだ確定しない）
+window.updateShipperPreview = () => {
+  const pickupEl = document.getElementById('inp-pickup');
+  const dropoffEl = document.getElementById('inp-dropoff');
+  const carTypeEl = document.getElementById('inp-cartype');
+  const previewBox = document.getElementById('shipper-preview');
+  const confirmBtn = document.getElementById('btn-confirm-order');
 
+  const pickup = pickupEl ? pickupEl.value.trim() : '';
+  const dropoff = dropoffEl ? dropoffEl.value.trim() : '';
+  const carType = carTypeEl ? carTypeEl.value : '軽バン';
+
+  if (!pickup || !dropoff) {
+    if (previewBox) previewBox.style.display = 'none';
+    if (confirmBtn) confirmBtn.disabled = true;
+    return;
+  }
+
+  // 仮の距離・予想時間・概算料金を計算（あとで実際の計算式に差し替え可能）
+  const seed = Math.abs(
+    Array.from(pickup + dropoff + carType).reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
+  );
+  const distanceKm = Number((2.0 + (seed % 180) / 10).toFixed(1));
+  const etaMin = Math.max(8, Math.round((distanceKm / 28) * 60));
+  const baseFare = carType === 'ホロ車' ? 2200 : carType === '冷蔵軽バン' ? 2000 : 1500;
+  const fare = Math.ceil((baseFare + distanceKm * 220) / 100) * 100;
+
+  const distEl = document.getElementById('preview-distance');
+  const etaEl = document.getElementById('preview-eta');
+  const fareEl = document.getElementById('preview-fare');
+  if (distEl) distEl.textContent = `${distanceKm} km`;
+  if (etaEl) etaEl.textContent = `約 ${etaMin} 分`;
+  if (fareEl) fareEl.textContent = `¥${fare.toLocaleString()}`;
+
+  if (previewBox) previewBox.style.display = 'block';
+  if (confirmBtn) confirmBtn.disabled = false;
+};
     window.submitShipperOrder = (e) => {
       e.preventDefault();
       const pickup = document.getElementById('inp-pickup').value.trim();
